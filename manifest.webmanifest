@@ -1,0 +1,25 @@
+{
+  "name": "Scanner Pedras Preciosas",
+  "short_name": "Scanner Pedras",
+  "description": "Identifique pedras e minerais a partir de fotos e estime o valor bruto.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f0a3c",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

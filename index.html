@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Scanner Pedras Preciosas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --bg: #f6f4fb;
+      --bg-card: #ffffff;
+      --bg-soft: #f0ebf8;
+      --bg-input: #f8f6fc;
+      --text: #1c1528;
+      --text-muted: #655b78;
+      --border: #e4dcf2;
+      --purple: #7c3aed;
+      --purple-dark: #4c1d95;
+      --orange: #ea580c;
+      --grad: linear-gradient(135deg, #7c3aed 0%, #c026d3 48%, #ea580c 100%);
+      --shadow: 0 8px 24px rgba(45, 22, 84, 0.08);
+      --radius: 18px;
+      --nav-h: 68px;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --info: #2563eb;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #110c1c;
+        --bg-card: #1b1429;
+        --bg-soft: #251c38;
+        --bg-input: #140f20;
+        --text: #f3effa;
+        --text-muted: #aea3c4;
+        --border: #322749;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #110c1c;
+      --bg-card: #1b1429;
+      --bg-soft: #251c38;
+      --bg-input: #140f20;
+      --text: #f3effa;
+      --text-muted: #aea3c4;
+      --border: #322749;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.55), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(234, 88, 12, 0.55), transparent 55%),
+        linear-gradient(160deg, #1f0a3c 0%, #3b0764 52%, #2a1018 100%);
+      color: #ffffff;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      cursor: pointer;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-gem-wrap {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+    }
+
+    .splash-gem {
+      width: 104px;
+      height: 104px;
+      animation: floatGem 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 14px 26px rgba(234, 88, 12, 0.45));
+    }
+
+    .sparkle {
+      position: absolute;
+      font-size: 1.35rem;
+      animation: twinkle 1.6s ease-in-out infinite;
+      user-select: none;
+    }
+
+    .sparkle.s1 { top: 4px; left: 8px; animation-delay: 0s; }
+    .sparkle.s2 { top: 14px; right: 4px; animation-delay: 0.55s; }
+    .sparkle.s3 { bottom: 10px; left: 14px; animation-delay: 1.05s; }
+
+    .splash-title {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .splash-sub {
+      margin: 0 0 24px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .splash-bar {
+      width: min(240px, 72vw);
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c4b5fd, #fb923c, #ffffff);
+      animation: loadBar 2.3s ease-out forwards;
+    }
+
+    @keyframes floatGem {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    @keyframes loadBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* Header */
+    .app-header {
+      position: relative;
+      overflow: hidden;
+      background: var(--grad);
+      color: #ffffff;
+      padding: calc(env(safe-area-inset-top) + 18px) 18px 24px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.26);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .app-header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .header-gem {
+      position: absolute;
+      right: -12px;
+      bottom: -18px;
+      width: 112px;
+      height: 112px;
+      opacity: 0.2;
+      pointer-events: none;
+      transform: rotate(14deg);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 10px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+
+    .btn-danger.confirming {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      border-radius: 11px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .btn-row.stack-xs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, select:focus {
+      border-color: var(--purple);
+    }
+
+    /* Stats Strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--purple);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Recent Horizontal Scroll */
+    .recent-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .recent-item {
+      flex: 0 0 112px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .recent-item img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      background: #231a34;
+    }
+
+    .recent-item-name {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Mohs Scale */
+    .mohs-row {
+      display: grid;
+      grid-template-columns: 26px 96px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.85rem;
+    }
+
+    .mohs-num {
+      font-weight: 800;
+      color: var(--purple);
+      text-align: center;
+    }
+
+    .mohs-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+    }
+
+    .mohs-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--grad);
+    }
+
+    /* Camera Overlay */
+    #cameraOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+    }
+
+    #cameraOverlay.open {
+      display: flex;
+    }
+
+    #cameraVideo {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-controls {
+      padding: 16px 18px calc(env(safe-area-inset-bottom) + 18px);
+      background: rgba(15, 10, 24, 0.88);
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Alerts & Loading */
+    .notice {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      border: 1px solid transparent;
+    }
+
+    .notice-warn {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: var(--text);
+    }
+
+    .notice-err {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: rgba(220, 38, 38, 0.35);
+      color: var(--text);
+    }
+
+    .notice-info {
+      background: rgba(124, 58, 237, 0.1);
+      border-color: rgba(124, 58, 237, 0.3);
+      color: var(--text);
+    }
+
+    .analyzing-box {
+      display: none;
+      text-align: center;
+      padding: 26px 16px;
+    }
+
+    .analyzing-box.active {
+      display: block;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 4px solid var(--bg-soft);
+      border-top-color: var(--purple);
+      border-right-color: var(--orange);
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Result View */
+    .result-photo {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      background: #1b1429;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .badge-comum { background: rgba(100, 116, 139, 0.16); color: var(--text); }
+    .badge-incomum { background: rgba(37, 99, 235, 0.16); color: #3b82f6; border-color: rgba(59, 130, 246, 0.35); }
+    .badge-rara { background: rgba(124, 58, 237, 0.18); color: #a855f7; border-color: rgba(168, 85, 247, 0.4); }
+    .badge-muito-rara { background: rgba(234, 88, 12, 0.2); color: #f97316; border-color: rgba(249, 115, 22, 0.45); }
+
+    .meter-wrap {
+      margin: 10px 0;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .meter-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--grad);
+    }
+
+    .price-highlight {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.13), rgba(234, 88, 12, 0.13));
+      border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    .price-big {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--orange);
+      margin: 4px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .mini-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .mini-box .lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-box .val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    .detail-list {
+      margin: 6px 0 12px;
+      padding-left: 18px;
+      font-size: 0.92rem;
+    }
+
+    .detail-list li {
+      margin-bottom: 4px;
+    }
+
+    .section-lbl {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 12px 0 4px;
+      color: var(--purple);
+    }
+
+    /* Collection Grid */
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .collection-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .col-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .col-thumb {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      background: var(--bg-soft);
+      cursor: pointer;
+    }
+
+    .col-body {
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .col-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .col-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .col-actions .btn {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.8rem;
+    }
+
+    /* Offline Guide */
+    .q-group {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .q-group:last-of-type {
+      border-bottom: none;
+    }
+
+    /* Fixed Disclaimer */
+    .disclaimer-bar {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 8px 14px 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5000;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn .ico {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--purple);
+    }
+
+    /* Modal */
+    #detailModal {
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      background: rgba(10, 6, 18, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+
+    #detailModal.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash" role="button" tabindex="0" aria-label="Fechar tela inicial">
+    <div class="splash-gem-wrap">
+      <span class="sparkle s1">✨</span>
+      <span class="sparkle s2">✨</span>
+      <span class="sparkle s3">✨</span>
+      <svg class="splash-gem" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="gemGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c4b5fd"/>
+            <stop offset="50%" stop-color="#7c3aed"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+        </defs>
+        <polygon points="34,16 86,16 108,44 60,108 12,44" fill="url(#gemGrad)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="34,16 60,44 86,16" fill="rgba(255,255,255,0.28)"/>
+        <polygon points="12,44 60,44 60,108" fill="rgba(0,0,0,0.16)"/>
+        <polygon points="60,44 108,44 60,108" fill="rgba(255,255,255,0.14)"/>
+        <line x1="12" y1="44" x2="108" y2="44" stroke="rgba(255,255,255,0.65)" stroke-width="2"/>
+      </svg>
+    </div>
+    <h1 class="splash-title">Scanner Pedras Preciosas</h1>
+    <p class="splash-sub" id="splashSub">Descubra o valor da sua pedra</p>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 id="headerTitle">Scanner Pedras Preciosas</h1>
+      <p id="headerSub">Identifique minerais e estime o valor bruto</p>
+    </div>
+    <svg class="header-gem" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <polygon points="34,16 86,16 108,44 60,108 12,44" fill="#ffffff"/>
+      <polygon points="34,16 60,44 86,16" fill="rgba(255,255,255,0.45)"/>
+    </svg>
+  </header>
+
+  <main>
+    <!-- TAB: SCAN -->
+    <section id="tab-scan" class="tab-panel active">
+      <div class="card">
+        <h2 class="card-title" id="scanCardTitle">💎 Escanear ou enviar foto</h2>
+        <div class="btn-row stack-xs">
+          <button type="button" class="btn btn-primary" id="btnOpenCamera">📷 <span data-i18n="scanBtn">Escanear pedra</span></button>
+          <button type="button" class="btn btn-secondary" id="btnPickGallery">🖼️ <span data-i18n="galleryBtn">Escolher da galeria</span></button>
+        </div>
+
+        <input type="file" id="inputNativeCam" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="inputGallery" accept="image/*" class="hidden">
+
+        <div id="cameraFallbackBox" class="notice notice-warn hidden">
+          <div id="cameraFallbackMsg"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnNativeCamera">📱 <span data-i18n="nativeCamBtn">Abrir câmera do celular</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="scanWeightInput" data-i18n="weightOptionalLabel">Peso (g) — opcional, para estimar o preço total</label>
+          <input type="number" id="scanWeightInput" class="input" min="0" step="0.1" placeholder="Ex.: 25">
+        </div>
+
+        <div id="scanFeedback"></div>
+      </div>
+
+      <!-- Analyzing Spinner -->
+      <div id="analyzingBox" class="card analyzing-box">
+        <div class="spinner"></div>
+        <strong id="analyzingText">Analisando sua pedra com IA...</strong>
+        <p class="muted" id="analyzingSub" style="margin:6px 0 0;">Avaliando cor, brilho, textura e estimativa de valor.</p>
+      </div>
+
+      <!-- Analysis Result -->
+      <div id="resultContainer" class="hidden"></div>
+
+      <!-- Offline Guide Card -->
+      <div id="offlineGuideCard" class="card hidden"></div>
+
+      <!-- Stats Strip -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statTotal">0</div>
+          <div class="stat-lbl" data-i18n="statTotal">Na coleção</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statFavs">0</div>
+          <div class="stat-lbl" data-i18n="statFavs">Favoritas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statBest">0%</div>
+          <div class="stat-lbl" data-i18n="statBest">Melhor potencial</div>
+        </div>
+      </div>
+
+      <!-- Recent Discoveries -->
+      <div class="card">
+        <h2 class="card-title" data-i18n="recentTitle">🔎 Últimas descobertas</h2>
+        <div id="recentList" class="recent-scroll"></div>
+      </div>
+
+      <!-- Daily Tip -->
+      <div class="card">
+        <h2 class="card-title" data-i18n="dailyTipTitle">💡 Dica do dia</h2>
+        <p id="dailyTipText" style="margin:0;"></p>
+      </div>
+
+      <!-- Mohs Scale -->
+      <div class="card">
+        <h2 class="card-title" data-i18n="mohsTitle">🪨 Escala de dureza de Mohs</h2>
+        <div id="mohsList"></div>
+        <p class="muted" style="margin:10px 0 0;" data-i18n="mohsRef">Referências: unha ≈ 2,5 · moeda de cobre ≈ 3,5 · vidro e canivete ≈ 5,5</p>
+      </div>
+    </section>
+
+    <!-- TAB: COLLECTION -->
+    <section id="tab-collection" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title" style="margin:0;" data-i18n="collectionTitle">🗂️ Minha coleção</h2>
+            <div class="muted" id="collectionSummary" style="margin-top:4px;"></div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadCollection">⬇️ <span data-i18n="downloadColBtn">Baixar coleção</span></button>
+        </div>
+      </div>
+      <div id="collectionGrid" class="collection-grid"></div>
+      <div id="collectionEmpty" class="card muted hidden" style="text-align:center;"></div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title" data-i18n="settingsAppearance">🎨 Aparência e Idioma</h2>
+        <div class="field" style="margin-top:0;">
+          <label for="selTheme" data-i18n="themeLabel">Tema</label>
+          <select id="selTheme">
+            <option value="auto" data-i18n="themeAuto">Automático</option>
+            <option value="light" data-i18n="themeLight">Claro</option>
+            <option value="dark" data-i18n="themeDark">Escuro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="selLang" data-i18n="langLabel">Idioma</label>
+          <select id="selLang">
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="permTitle">🔐 Permissões</h2>
+        <p class="muted" style="margin:0 0 10px;" id="permCameraStatus"></p>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRequestCamPerm">📷 <span data-i18n="allowCamBtn">Permitir câmera</span></button>
+        <p class="muted" style="margin:12px 0 0;" data-i18n="storageNote">O armazenamento da coleção e ajustes é feito localmente no aparelho e não pede permissão.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="apiTitle">🔑 Chave da API Gemini</h2>
+        <div class="field" style="margin-top:0;">
+          <label for="inputApiKey" data-i18n="apiKeyLabel">Cole sua chave da API (opcional se já configurada no código)</label>
+          <input type="password" id="inputApiKey" class="input" placeholder="AIza...">
+        </div>
+        <p class="muted" style="margin:8px 0 10px;" data-i18n="apiNote">A chave fica salva apenas neste aparelho (localStorage).</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveApiKey">💾 <span data-i18n="saveKeyBtn">Salvar chave</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnOpenOfflineGuide">🧭 <span data-i18n="openGuideBtn">Guia sem IA</span></button>
+        </div>
+        <div id="apiSaveMsg" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="dataTitle">🧹 Dados</h2>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearCollection" data-i18n="clearColBtn">Apagar coleção</button>
+      </div>
+    </section>
+
+    <div class="disclaimer-bar" data-i18n="fixedDisclaimer">
+      Identificação por foto é uma estimativa. Confirme com um gemólogo ou geólogo antes de vender.
+    </div>
+  </main>
+
+  <!-- Fullscreen In-App Camera -->
+  <div id="cameraOverlay">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="camera-controls">
+      <button type="button" class="btn btn-secondary" id="btnCancelCam" data-i18n="cancelBtn">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btnSnapCam">📸 <span data-i18n="snapBtn">Tirar foto</span></button>
+    </div>
+  </div>
+
+  <!-- Detail Modal for Saved Stones -->
+  <div id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong data-i18n="stoneDetailsTitle">Ficha da pedra</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseModal" data-i18n="closeBtn">Fechar</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button type="button" class="nav-btn active" data-tab="scan">
+      <span class="ico">💎</span>
+      <span data-i18n="navScan">Escanear</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="collection">
+      <span class="ico">🗂️</span>
+      <span data-i18n="navCollection">Coleção</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <span class="ico">⚙️</span>
+      <span data-i18n="navSettings">Ajustes</span>
+    </button>
+  </nav>
+
+  <script>
+    const DEFAULT_API_KEY = "";
+    const GEMINI_MODEL = "gemini-2.5-flash";
+    const STORAGE_COLLECTION = "scanner_pedras_collection_v1";
+    const STORAGE_SETTINGS = "scanner_pedras_settings_v1";
+
+    const I18N = {
+      "pt-BR": {
+        splashSub: "Descubra o valor da sua pedra",
+        headerSub: "Identifique minerais e estime o valor bruto",
+        scanCardTitle: "💎 Escanear ou enviar foto",
+        scanBtn: "Escanear pedra",
+        galleryBtn: "Escolher da galeria",
+        nativeCamBtn: "Abrir câmera do celular",
+        weightOptionalLabel: "Peso (g) — opcional, para estimar o preço total",
+        analyzingText: "Analisando sua pedra com IA...",
+        analyzingSub: "Avaliando cor, brilho, textura e estimativa de valor.",
+        statTotal: "Na coleção",
+        statFavs: "Favoritas",
+        statBest: "Melhor potencial",
+        recentTitle: "🔎 Últimas descobertas",
+        recentEmpty: "Nenhuma pedra salva ainda. Escaneie a primeira!",
+        dailyTipTitle: "💡 Dica do dia",
+        mohsTitle: "🪨 Escala de dureza de Mohs",
+        mohsRef: "Referências: unha ≈ 2,5 · moeda de cobre ≈ 3,5 · vidro e canivete ≈ 5,5",
+        collectionTitle: "🗂️ Minha coleção",
+        downloadColBtn: "Baixar coleção",
+        collectionEmpty: "Sua coleção está vazia. Salve análises na aba Escanear.",
+        settingsAppearance: "🎨 Aparência e Idioma",
+        themeLabel: "Tema",
+        themeAuto: "Automático",
+        themeLight: "Claro",
+        themeDark: "Escuro",
+        langLabel: "Idioma",
+        permTitle: "🔐 Permissões",
+        allowCamBtn: "Permitir câmera",
+        storageNote: "O armazenamento da coleção e ajustes é feito localmente no aparelho e não pede permissão.",
+        apiTitle: "🔑 Chave da API Gemini",
+        apiKeyLabel: "Cole sua chave da API (opcional se já configurada no código)",
+        apiNote: "A chave fica salva apenas neste aparelho (localStorage).",
+        saveKeyBtn: "Salvar chave",
+        keySaved: "Chave salva neste aparelho.",
+        openGuideBtn: "Guia sem IA",
+        dataTitle: "🧹 Dados",
+        clearColBtn: "Apagar coleção",
+        confirmTap: "Toque de novo para confirmar",
+        fixedDisclaimer: "Identificação por foto é uma estimativa. Confirme com um gemólogo ou geólogo antes de vender.",
+        cancelBtn: "Cancelar",
+        snapBtn: "Tirar foto",
+        stoneDetailsTitle: "Ficha da pedra",
+        closeBtn: "Fechar",
+        navScan: "Escanear",
+        navCollection: "Coleção",
+        navSettings: "Ajustes",
+        camBlocked: "Câmera bloqueada ou indisponível neste navegador. Você pode usar a câmera nativa do celular abaixo.",
+        camPermGranted: "Câmera: permitida",
+        camPermDenied: "Câmera: bloqueada nas configurações do navegador",
+        camPermPrompt: "Câmera: será solicitada ao escanear",
+        camPermUnknown: "Câmera: verificação automática indisponível neste aparelho",
+        errNoKey: "Nenhuma chave de API configurada. Cole sua chave em Ajustes ou use o Guia de perguntas offline.",
+        errQuota: "Limite da API atingido ou chave sem cota disponível. Tente mais tarde ou use o Guia de perguntas offline.",
+        errOffline: "Sem conexão com a internet. Você pode usar o Guia de perguntas offline abaixo.",
+        errGeneric: "Não foi possível concluir a análise. Verifique a chave ou tente outra foto.",
+        useOfflineGuide: "Abrir Guia de perguntas (sem IA)",
+        potential: "Potencial",
+        confidence: "Confiança",
+        priceBoxTitle: "💰 Estimativa de preço",
+        perGram: "por grama (bruto comum)",
+        weightCalcLabel: "Peso (g)",
+        totalEst: "Total estimado",
+        noCommercialVal: "Sem valor comercial relevante",
+        priceDisclaimer: "Estimativa para peça bruta, sem lapidação ou laudo. O preço real depende de qualidade, tamanho, mercado e certificação.",
+        hardnessLbl: "Dureza Mohs",
+        priceRangeLbl: "Faixa estimada",
+        alternativesLbl: "Alternativas prováveis",
+        priceFactorsLbl: "O que muda o preço",
+        originLbl: "Origem / ocorrência",
+        seenInPhotoLbl: "O que a IA viu na foto",
+        homeTestsLbl: "Testes em casa",
+        tipLbl: "Dica",
+        curiosityLbl: "Curiosidade",
+        saveColBtn: "Salvar na coleção",
+        savedColBtn: "Salva na coleção",
+        downloadTxtBtn: "Baixar ficha",
+        favBtn: "Favoritar",
+        unfavBtn: "Favorita",
+        openBtn: "Abrir",
+        removeBtn: "Remover",
+        colSummary: "{total} pedras · Melhor potencial: {best}",
+        guideTitle: "🧭 Guia de perguntas (modo sem IA)",
+        guideSub: "Responda ao que observar na pedra para ver as sugestões mais prováveis:",
+        guideBtn: "Ver pedras prováveis",
+        guideResultTitle: "Sugestões offline"
+      },
+      "en": {
+        splashSub: "Discover your stone's value",
+        headerSub: "Identify minerals and estimate rough value",
+        scanCardTitle: "💎 Scan or upload photo",
+        scanBtn: "Scan stone",
+        galleryBtn: "Choose from gallery",
+        nativeCamBtn: "Open phone camera",
+        weightOptionalLabel: "Weight (g) — optional, to estimate total price",
+        analyzingText: "Analyzing your stone with AI...",
+        analyzingSub: "Checking color, luster, texture, and price estimate.",
+        statTotal: "In collection",
+        statFavs: "Favorites",
+        statBest: "Best potential",
+        recentTitle: "🔎 Latest discoveries",
+        recentEmpty: "No saved stones yet. Scan your first one!",
+        dailyTipTitle: "💡 Tip of the day",
+        mohsTitle: "🪨 Mohs hardness scale",
+        mohsRef: "References: fingernail ≈ 2.5 · copper coin ≈ 3.5 · glass & pocketknife ≈ 5.5",
+        collectionTitle: "🗂️ My collection",
+        downloadColBtn: "Download collection",
+        collectionEmpty: "Your collection is empty. Save results from the Scan tab.",
+        settingsAppearance: "🎨 Appearance & Language",
+        themeLabel: "Theme",
+        themeAuto: "Automatic",
+        themeLight: "Light",
+        themeDark: "Dark",
+        langLabel: "Language",
+        permTitle: "🔐 Permissions",
+        allowCamBtn: "Allow camera",
+        storageNote: "Collection and settings are stored locally on your device and require no permission.",
+        apiTitle: "🔑 Gemini API Key",
+        apiKeyLabel: "Paste your API key (optional if set in code)",
+        apiNote: "Your key is stored only on this device (localStorage).",
+        saveKeyBtn: "Save key",
+        keySaved: "Key saved on this device.",
+        openGuideBtn: "Offline guide",
+        dataTitle: "🧹 Data",
+        clearColBtn: "Delete collection",
+        confirmTap: "Tap again to confirm",
+        fixedDisclaimer: "Photo identification is an estimate. Confirm with a gemologist or geologist before selling.",
+        cancelBtn: "Cancel",
+        snapBtn: "Take photo",
+        stoneDetailsTitle: "Stone sheet",
+        closeBtn: "Close",
+        navScan: "Scan",
+        navCollection: "Collection",
+        navSettings: "Settings",
+        camBlocked: "Camera blocked or unavailable in this browser. You can use your phone's native camera below.",
+        camPermGranted: "Camera: allowed",
+        camPermDenied: "Camera: blocked in browser settings",
+        camPermPrompt: "Camera: will be requested when scanning",
+        camPermUnknown: "Camera: automatic check unavailable on this device",
+        errNoKey: "No API key configured. Paste your key in Settings or use the offline Questionnaire Guide.",
+        errQuota: "API limit reached or quota exceeded. Try again later or use the offline Questionnaire Guide.",
+        errOffline: "No internet connection. You can use the offline Questionnaire Guide below.",
+        errGeneric: "Could not complete analysis. Check your API key or try another photo.",
+        useOfflineGuide: "Open Questionnaire Guide (no AI)",
+        potential: "Potential",
+        confidence: "Confidence",
+        priceBoxTitle: "💰 Price estimate",
+        perGram: "per gram (common rough)",
+        weightCalcLabel: "Weight (g)",
+        totalEst: "Estimated total",
+        noCommercialVal: "No relevant commercial value",
+        priceDisclaimer: "Estimate for rough piece, without cutting or lab report. Actual price depends on quality, size, market, and certification.",
+        hardnessLbl: "Mohs hardness",
+        priceRangeLbl: "Estimated range",
+        alternativesLbl: "Likely alternatives",
+        priceFactorsLbl: "What changes the price",
+        originLbl: "Origin / occurrence",
+        seenInPhotoLbl: "What AI saw in the photo",
+        homeTestsLbl: "Home tests",
+        tipLbl: "Tip",
+        curiosityLbl: "Fun fact",
+        saveColBtn: "Save to collection",
+        savedColBtn: "Saved in collection",
+        downloadTxtBtn: "Download sheet",
+        favBtn: "Favorite",
+        unfavBtn: "Favorited",
+        openBtn: "Open",
+        removeBtn: "Remove",
+        colSummary: "{total} stones · Best potential: {best}",
+        guideTitle: "🧭 Questionnaire Guide (offline)",
+        guideSub: "Answer what you observe on the stone to see the most likely matches:",
+        guideBtn: "See likely stones",
+        guideResultTitle: "Offline suggestions"
+      },
+      "es": {
+        splashSub: "Descubre el valor de tu piedra",
+        headerSub: "Identifica minerales y estima el valor en bruto",
+        scanCardTitle: "💎 Escanear o subir foto",
+        scanBtn: "Escanear piedra",
+        galleryBtn: "Elegir de la galería",
+        nativeCamBtn: "Abrir cámara del celular",
+        weightOptionalLabel: "Peso (g) — opcional, para estimar el precio total",
+        analyzingText: "Analizando tu piedra con IA...",
+        analyzingSub: "Evaluando color, brillo, textura y estimación de valor.",
+        statTotal: "En colección",
+        statFavs: "Favoritas",
+        statBest: "Mejor potencial",
+        recentTitle: "🔎 Últimos hallazgos",
+        recentEmpty: "Aún no hay piedras guardadas. ¡Escanea la primera!",
+        dailyTipTitle: "💡 Consejo del día",
+        mohsTitle: "🪨 Escala de dureza de Mohs",
+        mohsRef: "Referencias: uña ≈ 2,5 · moneda de cobre ≈ 3,5 · vidrio y navaja ≈ 5,5",
+        collectionTitle: "🗂️ Mi colección",
+        downloadColBtn: "Descargar colección",
+        collectionEmpty: "Tu colección está vacía. Guarda análisis en la pestaña Escanear.",
+        settingsAppearance: "🎨 Apariencia e Idioma",
+        themeLabel: "Tema",
+        themeAuto: "Automático",
+        themeLight: "Claro",
+        themeDark: "Oscuro",
+        langLabel: "Idioma",
+        permTitle: "🔐 Permisos",
+        allowCamBtn: "Permitir cámara",
+        storageNote: "El almacenamiento de la colección y ajustes es local en el dispositivo y no pide permiso.",
+        apiTitle: "🔑 Clave de API Gemini",
+        apiKeyLabel: "Pega tu clave de API (opcional si ya está en el código)",
+        apiNote: "La clave se guarda solo en este dispositivo (localStorage).",
+        saveKeyBtn: "Guardar clave",
+        keySaved: "Clave guardada en este dispositivo.",
+        openGuideBtn: "Guía sin IA",
+        dataTitle: "🧹 Datos",
+        clearColBtn: "Borrar colección",
+        confirmTap: "Toca de nuevo para confirmar",
+        fixedDisclaimer: "La identificación por foto es una estimación. Confirma con un gemólogo o geólogo antes de vender.",
+        cancelBtn: "Cancelar",
+        snapBtn: "Tomar foto",
+        stoneDetailsTitle: "Ficha de la piedra",
+        closeBtn: "Cerrar",
+        navScan: "Escanear",
+        navCollection: "Colección",
+        navSettings: "Ajustes",
+        camBlocked: "Cámara bloqueada o no disponible en este navegador. Puedes usar la cámara nativa abajo.",
+        camPermGranted: "Cámara: permitida",
+        camPermDenied: "Cámara: bloqueada en ajustes del navegador",
+        camPermPrompt: "Cámara: se solicitará al escanear",
+        camPermUnknown: "Cámara: verificación automática no disponible en este equipo",
+        errNoKey: "No hay clave de API configurada. Pégala en Ajustes o usa la Guía de preguntas sin conexión.",
+        errQuota: "Límite de API alcanzado o cuota agotada. Intenta luego o usa la Guía de preguntas sin conexión.",
+        errOffline: "Sin conexión a internet. Puedes usar la Guía de preguntas sin conexión abajo.",
+        errGeneric: "No se pudo completar el análisis. Verifica la clave o prueba otra foto.",
+        useOfflineGuide: "Abrir Guía de preguntas (sin IA)",
+        potential: "Potencial",
+        confidence: "Confianza",
+        priceBoxTitle: "💰 Estimación de precio",
+        perGram: "por gramo (bruto común)",
+        weightCalcLabel: "Peso (g)",
+        totalEst: "Total estimado",
+        noCommercialVal: "Sin valor comercial relevante",
+        priceDisclaimer: "Estimación para pieza en bruto, sin talla ni certificado. El precio real depende de calidad, tamaño, mercado y certificación.",
+        hardnessLbl: "Dureza Mohs",
+        priceRangeLbl: "Rango estimado",
+        alternativesLbl: "Alternativas probables",
+        priceFactorsLbl: "Qué cambia el precio",
+        originLbl: "Origen / ocurrencia",
+        seenInPhotoLbl: "Qué vio la IA en la foto",
+        homeTestsLbl: "Pruebas en casa",
+        tipLbl: "Consejo",
+        curiosityLbl: "Curiosidad",
+        saveColBtn: "Guardar en colección",
+        savedColBtn: "Guardada en colección",
+        downloadTxtBtn: "Descargar ficha",
+        favBtn: "Favorita",
+        unfavBtn: "Favorita ★",
+        openBtn: "Abrir",
+        removeBtn: "Eliminar",
+        colSummary: "{total} piedras · Mejor potencial: {best}",
+        guideTitle: "🧭 Guía de preguntas (modo sin IA)",
+        guideSub: "Responde lo que observas en la piedra para ver las sugerencias más probables:",
+        guideBtn: "Ver piedras probables",
+        guideResultTitle: "Sugerencias sin conexión"
+      }
+    };
+
+    const DAILY_TIPS = {
+      "pt-BR": [
+        "Molhar levemente a pedra com água ajuda a revelar a cor real e transparência ocultas pela poeira.",
+        "Risque a pedra no verso sem esmalte de um azulejo branco para ver a cor do traço (pó) — é mais confiável que a cor externa.",
+        "Fotografe em luz natural indireta e sobre um fundo liso (papel branco ou cinza) para evitar reflexos enganosos.",
+        "Escaneie o lado mais limpo ou uma fratura recente e tente mais de um ângulo se a confiança vier baixa.",
+        "Teste o vidro com cuidado usando uma ponta da pedra: quartzo e pedras mais duras riscam o vidro (dureza > 5,5).",
+        "Aproxime um ímã comum: magnetita e alguns minérios de ferro são atraídos fortemente.",
+        "Observe o brilho: brilho metálico lembra pirita, galena ou hematita; brilho vítreo é comum em quartzo, berilo e turmalina."
+      ],
+      "en": [
+        "Lightly wetting the stone reveals its true color and translucency hidden by surface dust.",
+        "Rub the stone on the unglazed back of a white ceramic tile to check its streak color — more reliable than surface color.",
+        "Take photos in indirect natural daylight against a plain background to avoid harsh glare.",
+        "Scan the cleanest face or a fresh fracture and try multiple angles if confidence is low.",
+        "Carefully test glass with a sharp edge: quartz and harder minerals scratch glass (Mohs > 5.5).",
+        "Hold a common magnet near the stone: magnetite and some iron ores react strongly.",
+        "Check the luster: metallic luster points to pyrite, galena, or hematite; glassy luster is common in quartz and beryl."
+      ],
+      "es": [
+        "Mojar ligeramente la piedra ayuda a revelar su color real y transparencia ocultos por el polvo.",
+        "Raya la piedra en el reverso sin esmalte de un azulejo blanco para ver el color de la raya, más fiable que el color externo.",
+        "Fotografía con luz natural indirecta y fondo liso para evitar reflejos engañosos.",
+        "Escanea la cara más limpia o una fractura reciente y prueba varios ángulos si la confianza es baja.",
+        "Prueba rayar vidrio con cuidado: el cuarzo y minerales más duros rayan el vidrio (Mohs > 5,5).",
+        "Acerca un imán común: la magnetita y algunos minerales de hierro reaccionan con fuerza.",
+        "Observa el brillo: el metálico sugiere pirita o hematita; el vítreo es común en cuarzo, berilo y turmalina."
+      ]
+    };
+
+    const MOHS_DATA = [
+      { n: 1, name: { "pt-BR": "Talco", en: "Talc", es: "Talco" } },
+      { n: 2, name: { "pt-BR": "Gipsita", en: "Gypsum", es: "Yeso" } },
+      { n: 3, name: { "pt-BR": "Calcita", en: "Calcite", es: "Calcita" } },
+      { n: 4, name: { "pt-BR": "Fluorita", en: "Fluorite", es: "Fluorita" } },
+      { n: 5, name: { "pt-BR": "Apatita", en: "Apatite", es: "Apatita" } },
+      { n: 6, name: { "pt-BR": "Ortoclásio", en: "Orthoclase", es: "Ortoclasa" } },
+      { n: 7, name: { "pt-BR": "Quartzo", en: "Quartz", es: "Cuarzo" } },
+      { n: 8, name: { "pt-BR": "Topázio", en: "Topaz", es: "Topacio" } },
+      { n: 9, name: { "pt-BR": "Coríndon", en: "Corundum", es: "Corindón" } },
+      { n: 10, name: { "pt-BR": "Diamante", en: "Diamond", es: "Diamante" } }
+    ];
+
+    const OFFLINE_MINERALS = [
+      {
+        nome: { "pt-BR": "Pirita", en: "Pyrite", es: "Pirita" },
+        dureza: "6 – 6,5",
+        metallic: true, scratchesGlass: true, magnetic: false, streak: "black", texture: "crystal", density: "heavy",
+        tip: {
+          "pt-BR": "Cor amarelo-latão com traço preto-esverdeado; cristais cúbicos são muito comuns.",
+          "en": "Brass-yellow color with greenish-black streak; cubic crystals are common.",
+          "es": "Color amarillo latón con raya negro verdosa; cristales cúbicos comunes."
+        }
+      },
+      {
+        nome: { "pt-BR": "Magnetita", en: "Magnetite", es: "Magnetita" },
+        dureza: "5,5 – 6,5",
+        metallic: true, scratchesGlass: true, magnetic: true, streak: "black", texture: "massive", density: "heavy",
+        tip: {
+          "pt-BR": "Forte atração por ímã e traço preto em porcelana sem esmalte.",
+          "en": "Strongly attracted to a magnet with a black streak on unglazed porcelain.",
+          "es": "Fuerte atracción magnética y raya negra en porcelana sin esmalte."
+        }
+      },
+      {
+        nome: { "pt-BR": "Hematita", en: "Hematite", es: "Hematita" },
+        dureza: "5,5 – 6,5",
+        metallic: true, scratchesGlass: true, magnetic: false, streak: "red", texture: "massive", density: "heavy",
+        tip: {
+          "pt-BR": "Mesmo quando parece prata escura, deixa traço marrom-avermelhado na cerâmica.",
+          "en": "Even when silvery-black, it leaves a distinctive reddish-brown streak.",
+          "es": "Aunque parezca gris metálico, deja una raya rojo parduzca característica."
+        }
+      },
+      {
+        nome: { "pt-BR": "Quartzo (Cristal / Ametista / Citrino)", en: "Quartz (Crystal / Amethyst / Citrine)", es: "Cuarzo (Cristal / Amatista / Citrino)" },
+        dureza: "7",
+        metallic: false, scratchesGlass: true, magnetic: false, streak: "white", texture: "crystal", density: "medium",
+        tip: {
+          "pt-BR": "Risca o vidro com facilidade, tem brilho vítreo e fratura conchoidal (como vidro quebrado).",
+          "en": "Scratches glass easily, glassy luster, and conchoidal fracture.",
+          "es": "Raya el vidrio fácilmente, brillo vítreo y fractura concoidea."
+        }
+      },
+      {
+        nome: { "pt-BR": "Ágata / Calcedônia", en: "Agate / Chalcedony", es: "Ágata / Calcedonia" },
+        dureza: "6,5 – 7",
+        metallic: false, scratchesGlass: true, magnetic: false, streak: "white", texture: "banded", density: "medium",
+        tip: {
+          "pt-BR": "Faixas concêntricas translúcidas; muito comum em geodos no Brasil.",
+          "en": "Translucent banded layers; very common in geodes.",
+          "es": "Bandas translúcidas concéntricas; muy común en geodas."
+        }
+      },
+      {
+        nome: { "pt-BR": "Calcita", en: "Calcite", es: "Calcita" },
+        dureza: "3",
+        metallic: false, scratchesGlass: false, magnetic: false, streak: "white", texture: "crystal", density: "medium",
+        tip: {
+          "pt-BR": "Não risca o vidro, é riscada por canivete e efervesce com uma gota de vinagre ou ácido fraco.",
+          "en": "Does not scratch glass, scratched by a knife, and fizzes with vinegar.",
+          "es": "No raya el vidrio, la raya una navaja y burbujea con vinagre."
+        }
+      },
+      {
+        nome: { "pt-BR": "Fluorita", en: "Fluorite", es: "Fluorita" },
+        dureza: "4",
+        metallic: false, scratchesGlass: false, magnetic: false, streak: "white", texture: "crystal", density: "medium",
+        tip: {
+          "pt-BR": "Cores vivas (roxo, verde, azul) e clivagem perfeita em 4 direções; riscada por aço.",
+          "en": "Vivid colors (purple, green, blue), 4-way cleavage; scratched by steel.",
+          "es": "Colores vivos (morado, verde, azul), exfoliación perfecta; la raya el acero."
+        }
+      },
+      {
+        nome: { "pt-BR": "Mica (Muscovita / Biotita)", en: "Mica (Muscovite / Biotite)", es: "Mica (Moscovita / Biotita)" },
+        dureza: "2 – 3",
+        metallic: false, scratchesGlass: false, magnetic: false, streak: "white", texture: "layered", density: "light",
+        tip: {
+          "pt-BR": "Forma folhas finas, flexíveis e brilhantes que se soltam em camadas.",
+          "en": "Forms thin, flexible shiny sheets that peel off in layers.",
+          "es": "Forma láminas finas, flexibles y brillantes que se separan en capas."
+        }
+      }
+    ];
+
+    let state = {
+      settings: {
+        theme: "auto",
+        lang: "pt-BR",
+        apiKey: ""
+      },
+      collection: [],
+      currentResult: null,
+      cameraStream: null
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function t(key) {
+      const lang = state.settings.lang || "pt-BR";
+      return (I18N[lang] && I18N[lang][key]) || I18N["pt-BR"][key] || key;
+    }
+
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_SETTINGS);
+        if (s) state.settings = { ...state.settings, ...JSON.parse(s) };
+      } catch (e) {}
+      try {
+        const c = localStorage.getItem(STORAGE_COLLECTION);
+        if (c) {
+          const parsed = JSON.parse(c);
+          if (Array.isArray(parsed)) state.collection = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    function saveCollection() {
+      try {
+        localStorage.setItem(STORAGE_COLLECTION, JSON.stringify(state.collection));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.settings.theme === "light") root.setAttribute("data-theme", "light");
+      else if (state.settings.theme === "dark") root.setAttribute("data-theme", "dark");
+      else root.removeAttribute("data-theme");
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.settings.lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      $("#splashSub").textContent = t("splashSub");
+      $("#headerSub").textContent = t("headerSub");
+      $("#analyzingText").textContent = t("analyzingText");
+      $("#analyzingSub").textContent = t("analyzingSub");
+      $("#selTheme").value = state.settings.theme;
+      $("#selLang").value = state.settings.lang;
+      $("#inputApiKey").value = state.settings.apiKey || "";
+      renderDailyTip();
+      renderMohs();
+      renderStatsAndRecent();
+      renderCollection();
+      checkCameraPermission();
+      if (state.currentResult) renderResult(state.currentResult, $("#resultContainer"), false);
+      if (!$("#offlineGuideCard").classList.contains("hidden")) renderOfflineGuide();
+    }
+
+    function renderDailyTip() {
+      const lang = state.settings.lang || "pt-BR";
+      const list = DAILY_TIPS[lang] || DAILY_TIPS["pt-BR"];
+      const now = new Date();
+      const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      $("#dailyTipText").textContent = list[dayIndex % list.length];
+    }
+
+    function renderMohs() {
+      const lang = state.settings.lang || "pt-BR";
+      const html = MOHS_DATA.map((item) => {
+        const name = item.name[lang] || item.name["pt-BR"];
+        return `
+          <div class="mohs-row">
+            <span class="mohs-num">${item.n}</span>
+            <span>${escapeHtml(name)}</span>
+            <div class="mohs-track"><div class="mohs-fill" style="width:${item.n * 10}%"></div></div>
+          </div>
+        `;
+      }).join("");
+      $("#mohsList").innerHTML = html;
+    }
+
+    function renderStatsAndRecent() {
+      const total = state.collection.length;
+      const favs = state.collection.filter((x) => x.fav).length;
+      const best = state.collection.reduce((max, x) => Math.max(max, Number(x.potencial) || 0), 0);
+      $("#statTotal").textContent = String(total);
+      $("#statFavs").textContent = String(favs);
+      $("#statBest").textContent = `${best}%`;
+
+      const recentEl = $("#recentList");
+      if (!total) {
+        recentEl.innerHTML = `<div class="muted">${escapeHtml(t("recentEmpty"))}</div>`;
+        return;
+      }
+
+      const recent = [...state.collection].sort((a, b) => b.createdAt - a.createdAt).slice(0, 8);
+      recentEl.innerHTML = recent.map((item) => `
+        <button type="button" class="recent-item" data-open-id="${escapeHtml(item.id)}">
+          <img src="${escapeHtml(item.thumb || "")}" alt="${escapeHtml(item.nome)}">
+          <div class="recent-item-name">${escapeHtml(item.nome)}</div>
+          <div class="recent-item-sub">${escapeHtml(String(item.potencial || 0))}% · ${escapeHtml(item.raridade || "")}</div>
+        </button>
+      `).join("");
+
+      recentEl.querySelectorAll("[data-open-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openStoneModal(btn.getAttribute("data-open-id")));
+      });
+    }
+
+    function formatBRL(val) {
+      const locale = state.settings.lang === "en" ? "en-US" : (state.settings.lang === "es" ? "es-ES" : "pt-BR");
+      return new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(val);
+    }
+
+    function rarityClass(rar) {
+      const r = String(rar || "").toLowerCase();
+      if (r.includes("muito rara") || r.includes("very rare") || r.includes("muy rara")) return "badge-muito-rara";
+      if (r.includes("incomum") || r.includes("uncommon") || r.includes("poco común")) return "badge-incomum";
+      if (r.includes("rara") || r.includes("rare")) return "badge-rara";
+      return "badge-comum";
+    }
+
+    function resizeImageFile(fileOrBlob, maxDim) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(fileOrBlob);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Image load failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    function getActiveApiKey() {
+      return (state.settings.apiKey || "").trim() || (DEFAULT_API_KEY || "").trim();
+    }
+
+    async function handleSelectedImage(fileOrBlob) {
+      $("#scanFeedback").innerHTML = "";
+      $("#offlineGuideCard").classList.add("hidden");
+      $("#resultContainer").classList.add("hidden");
+
+      let sendDataUrl, thumbDataUrl;
+      try {
+        sendDataUrl = await resizeImageFile(fileOrBlob, 1024);
+        thumbDataUrl = await resizeImageFile(fileOrBlob, 360);
+      } catch (e) {
+        showScanError(t("errGeneric"), false);
+        return;
+      }
+
+      const apiKey = getActiveApiKey();
+      if (!apiKey) {
+        showScanError(t("errNoKey"), true);
+        return;
+      }
+
+      if (!navigator.onLine) {
+        showScanError(t("errOffline"), true);
+        return;
+      }
+
+      $("#analyzingBox").classList.add("active");
+      try {
+        const base64 = sendDataUrl.split(",")[1];
+        const aiData = await callGeminiVision(apiKey, base64);
+        const weightVal = parseFloat($("#scanWeightInput").value);
+        state.currentResult = {
+          id: "stone_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          createdAt: Date.now(),
+          fav: false,
+          thumb: thumbDataUrl,
+          weight: !isNaN(weightVal) && weightVal > 0 ? weightVal : "",
+          ...aiData
+        };
+        $("#analyzingBox").classList.remove("active");
+        renderResult(state.currentResult, $("#resultContainer"), false);
+        $("#resultContainer").classList.remove("hidden");
+      } catch (err) {
+        $("#analyzingBox").classList.remove("active");
+        if (err.code === "QUOTA") showScanError(t("errQuota"), true);
+        else if (err.code === "OFFLINE") showScanError(t("errOffline"), true);
+        else showScanError(t("errGeneric"), true);
+      }
+    }
+
+    function showScanError(msg, offerGuide) {
+      const guideBtn = offerGuide
+        ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" id="btnErrGuide">🧭 ${escapeHtml(t("useOfflineGuide"))}</button></div>`
+        : "";
+      $("#scanFeedback").innerHTML = `<div class="notice notice-err">${escapeHtml(msg)}${guideBtn}</div>`;
+      const btn = $("#btnErrGuide");
+      if (btn) btn.addEventListener("click", renderOfflineGuide);
+    }
+
+    async function callGeminiVision(apiKey, base64Jpeg) {
+      const langName = state.settings.lang === "en" ? "English" : (state.settings.lang === "es" ? "Spanish" : "Portuguese (Brazil)");
+      const prompt = [
+        `You are an expert mineralogist and gemologist. Analyze the stone/mineral in this photo.`,
+        `Respond ONLY with valid JSON matching this exact schema (no markdown, no extra text). Write all descriptive text values in ${langName}:`,
+        `{"nome":"","cientifico":"","tipo":"","confianca":0,"alternativas":[],"potencial":0,"valor":"baixo|médio|alto|muito variável","raridade":"comum|incomum|rara|muito rara","dureza":"","faixa_preco":"","preco_grama":{"min":0,"max":0},"fatores_preco":["","",""],"origem":"","caracteristicas":[""],"curiosidade":"","testes":["",""],"dica":""}`,
+        `Rules:`,
+        `1. Keep "valor" strictly as one of: "baixo", "médio", "alto", "muito variável" (or translated equivalent only if needed, preferably keeping clear standard terms).`,
+        `2. Keep "raridade" strictly as one of: "comum", "incomum", "rara", "muito rara".`,
+        `3. "preco_grama" must be realistic, CONSERVATIVE prices in Brazilian Reais (R$) per gram for common rough material of this type in Brazil. Never inflate prices. If it has no relevant commercial value, set min: 0 and max: 0 and "faixa_preco" to "sem valor comercial relevante" (in ${langName}).`,
+        `4. Be honest about visual uncertainty. Never promise value. "fatores_preco" must have 3 short factors that raise or lower the price. "testes" must have 2 to 4 simple home tests.`,
+        `5. If the photo does NOT show a rock, stone, crystal, or mineral, set "confianca": 0, "potencial": 0, "preco_grama": {"min":0,"max":0}, and explain clearly in "dica".`
+      ].join("\n");
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64Jpeg } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.2
+            }
+          })
+        });
+      } catch (netErr) {
+        const e = new Error("Network");
+        e.code = "OFFLINE";
+        throw e;
+      }
+
+      if (!res.ok) {
+        const e = new Error("API " + res.status);
+        e.code = (res.status === 429 || res.status === 403) ? "QUOTA" : "API";
+        throw e;
+      }
+
+      const payload = await res.json();
+      const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const data = JSON.parse(cleaned);
+
+      return {
+        nome: String(data.nome || "Desconhecida"),
+        cientifico: String(data.cientifico || "—"),
+        tipo: String(data.tipo || "—"),
+        confianca: Math.max(0, Math.min(100, Number(data.confianca) || 0)),
+        alternativas: Array.isArray(data.alternativas) ? data.alternativas.map(String) : [],
+        potencial: Math.max(0, Math.min(100, Number(data.potencial) || 0)),
+        valor: String(data.valor || "—"),
+        raridade: String(data.raridade || "comum"),
+        dureza: String(data.dureza || "—"),
+        faixa_preco: String(data.faixa_preco || "—"),
+        preco_grama: {
+          min: Math.max(0, Number(data.preco_grama?.min) || 0),
+          max: Math.max(0, Number(data.preco_grama?.max) || 0)
+        },
+        fatores_preco: Array.isArray(data.fatores_preco) ? data.fatores_preco.map(String) : [],
+        origem: String(data.origem || "—"),
+        caracteristicas: Array.isArray(data.caracteristicas) ? data.caracteristicas.map(String) : [],
+        curiosidade: String(data.curiosidade || "—"),
+        testes: Array.isArray(data.testes) ? data.testes.map(String) : [],
+        dica: String(data.dica || "—")
+      };
+    }
+
+    function renderResult(stone, container, isFromCollection) {
+      const alreadySaved = state.collection.some((x) => x.id === stone.id);
+      const minG = Number(stone.preco_grama?.min) || 0;
+      const maxG = Number(stone.preco_grama?.max) || 0;
+      const hasPricePerGram = minG > 0 || maxG > 0;
+      const perGramText = hasPricePerGram
+        ? `${formatBRL(minG)} – ${formatBRL(maxG)} ${t("perGram")}`
+        : t("noCommercialVal");
+
+      const listHtml = (arr) => (arr && arr.length)
+        ? `<ul class="detail-list">${arr.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`
+        : `<p class="muted" style="margin:4px 0 10px;">—</p>`;
+
+      container.innerHTML = `
+        <div class="${isFromCollection ? "" : "card"}">
+          ${stone.thumb ? `<img class="result-photo" src="${escapeHtml(stone.thumb)}" alt="${escapeHtml(stone.nome)}">` : ""}
+          <h2 style="margin:0;font-size:1.35rem;">${escapeHtml(stone.nome)}</h2>
+          <div class="muted" style="font-style:italic;">${escapeHtml(stone.cientifico)}</div>
+
+          <div class="badges">
+            <span class="badge ${rarityClass(stone.raridade)}">${escapeHtml(stone.raridade)}</span>
+            <span class="badge">${escapeHtml(stone.tipo)}</span>
+            <span class="badge">${escapeHtml(stone.valor)}</span>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-head"><span>${escapeHtml(t("potential"))}</span><span>${escapeHtml(String(stone.potencial))}%</span></div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${stone.potencial}%"></div></div>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-head"><span>${escapeHtml(t("confidence"))}</span><span>${escapeHtml(String(stone.confianca))}%</span></div>
+            <div class="meter-bar"><div class="meter-fill" style="width:${stone.confianca}%"></div></div>
+          </div>
+
+          <div class="price-highlight">
+            <strong>${escapeHtml(t("priceBoxTitle"))}</strong>
+            <div class="price-big">${escapeHtml(perGramText)}</div>
+            <div class="field" style="margin-top:8px;">
+              <label>${escapeHtml(t("weightCalcLabel"))}</label>
+              <input type="number" class="input js-weight-calc" min="0" step="0.1" value="${escapeHtml(stone.weight || "")}" placeholder="Ex.: 25">
+            </div>
+            <div class="js-total-price" style="font-weight:800;margin-top:8px;font-size:1.02rem;"></div>
+            <p class="muted" style="margin:8px 0 0;font-size:0.78rem;">${escapeHtml(t("priceDisclaimer"))}</p>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-box">
+              <div class="lbl">${escapeHtml(t("hardnessLbl"))}</div>
+              <div class="val">${escapeHtml(stone.dureza)}</div>
+            </div>
+            <div class="mini-box">
+              <div class="lbl">${escapeHtml(t("priceRangeLbl"))}</div>
+              <div class="val">${escapeHtml(stone.faixa_preco)}</div>
+            </div>
+          </div>
+
+          <div class="section-lbl">${escapeHtml(t("alternativesLbl"))}</div>
+          ${listHtml(stone.alternativas)}
+
+          <div class="section-lbl">${escapeHtml(t("priceFactorsLbl"))}</div>
+          ${listHtml(stone.fatores_preco)}
+
+          <div class="section-lbl">${escapeHtml(t("originLbl"))}</div>
+          <p style="margin:4px 0 10px;font-size:0.92rem;">${escapeHtml(stone.origem)}</p>
+
+          <div class="section-lbl">${escapeHtml(t("seenInPhotoLbl"))}</div>
+          ${listHtml(stone.caracteristicas)}
+
+          <div class="section-lbl">${escapeHtml(t("homeTestsLbl"))}</div>
+          ${listHtml(stone.testes)}
+
+          <div class="section-lbl">${escapeHtml(t("tipLbl"))}</div>
+          <p style="margin:4px 0 10px;font-size:0.92rem;">${escapeHtml(stone.dica)}</p>
+
+          <div class="section-lbl">${escapeHtml(t("curiosityLbl"))}</div>
+          <p style="margin:4px 0 14px;font-size:0.92rem;">${escapeHtml(stone.curiosidade)}</p>
+
+          <div class="btn-row">
+            ${!isFromCollection ? `<button type="button" class="btn btn-primary js-save-stone" ${alreadySaved ? "disabled" : ""}>💾 ${escapeHtml(alreadySaved ? t("savedColBtn") : t("saveColBtn"))}</button>` : ""}
+            <button type="button" class="btn btn-secondary js-download-txt">📄 ${escapeHtml(t("downloadTxtBtn"))}</button>
+          </div>
+        </div>
+      `;
+
+      const weightInput = container.querySelector(".js-weight-calc");
+      const totalBox = container.querySelector(".js-total-price");
+      const updateCalc = () => {
+        const w = parseFloat(weightInput.value);
+        stone.weight = !isNaN(w) && w > 0 ? w : "";
+        if (!hasPricePerGram) {
+          totalBox.textContent = `${t("totalEst")}: ${t("noCommercialVal")}`;
+        } else if (!isNaN(w) && w > 0) {
+          totalBox.textContent = `${t("totalEst")}: ${formatBRL(minG * w)} – ${formatBRL(maxG * w)}`;
+        } else {
+          totalBox.textContent = "";
+        }
+      };
+      weightInput.addEventListener("input", updateCalc);
+      updateCalc();
+
+      const saveBtn = container.querySelector(".js-save-stone");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          if (!state.collection.some((x) => x.id === stone.id)) {
+            state.collection.unshift({ ...stone });
+            saveCollection();
+            renderStatsAndRecent();
+            renderCollection();
+          }
+          saveBtn.disabled = true;
+          saveBtn.textContent = "💾 " + t("savedColBtn");
+        });
+      }
+
+      container.querySelector(".js-download-txt").addEventListener("click", () => {
+        downloadTextFile(buildStoneTxt(stone), `${stone.nome.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "pedra"}.txt`);
+      });
+    }
+
+    function buildStoneTxt(s) {
+      return [
+        `=== ${s.nome} (${s.cientifico}) ===`,
+        `Tipo: ${s.tipo} | Raridade: ${s.raridade} | Valor: ${s.valor}`,
+        `Confiança: ${s.confianca}% | Potencial: ${s.potencial}%`,
+        `Dureza Mohs: ${s.dureza}`,
+        `Faixa estimada (bruto): ${s.faixa_preco}`,
+        `Preço por grama (R$): ${s.preco_grama?.min || 0} - ${s.preco_grama?.max || 0}`,
+        `Alternativas: ${(s.alternativas || []).join(", ")}`,
+        `O que muda o preço: ${(s.fatores_preco || []).join("; ")}`,
+        `Origem: ${s.origem}`,
+        `Características observadas: ${(s.caracteristicas || []).join("; ")}`,
+        `Testes caseiros: ${(s.testes || []).join("; ")}`,
+        `Dica: ${s.dica}`,
+        `Curiosidade: ${s.curiosidade}`,
+        `Aviso: ${t("fixedDisclaimer")}`
+      ].join("\n");
+    }
+
+    function downloadTextFile(content, filename) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderCollection() {
+      const grid = $("#collectionGrid");
+      const empty = $("#collectionEmpty");
+      const sorted = [...state.collection].sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.createdAt - a.createdAt);
+
+      const bestStone = sorted.reduce((best, cur) => (!best || (cur.potencial || 0) > (best.potencial || 0)) ? cur : best, null);
+      $("#collectionSummary").textContent = t("colSummary")
+        .replace("{total}", String(sorted.length))
+        .replace("{best}", bestStone ? `${bestStone.nome} (${bestStone.potencial}%)` : "—");
+
+      if (!sorted.length) {
+        grid.innerHTML = "";
+        empty.textContent = t("collectionEmpty");
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = sorted.map((item) => `
+        <div class="col-card">
+          <img class="col-thumb" src="${escapeHtml(item.thumb || "")}" alt="${escapeHtml(item.nome)}" data-open-id="${escapeHtml(item.id)}">
+          <div class="col-body">
+            <div class="col-name" data-open-id="${escapeHtml(item.id)}">${escapeHtml(item.nome)}</div>
+            <div class="badges" style="margin:0;">
+              <span class="badge ${rarityClass(item.raridade)}">${escapeHtml(item.raridade)}</span>
+              <span class="badge">${escapeHtml(String(item.potencial || 0))}%</span>
+            </div>
+            <div class="col-actions">
+              <button type="button" class="btn btn-secondary btn-sm js-fav-btn" data-id="${escapeHtml(item.id)}">${item.fav ? "★" : "☆"}</button>
+              <button type="button" class="btn btn-danger btn-sm js-del-btn" data-id="${escapeHtml(item.id)}">${escapeHtml(t("removeBtn"))}</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll("[data-open-id]").forEach((el) => {
+        el.addEventListener("click", () => openStoneModal(el.getAttribute("data-open-id")));
+      });
+
+      grid.querySelectorAll(".js-fav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const target = state.collection.find((x) => x.id === id);
+          if (target) {
+            target.fav = !target.fav;
+            saveCollection();
+            renderStatsAndRecent();
+            renderCollection();
+          }
+        });
+      });
+
+      grid.querySelectorAll(".js-del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.confirm === "1") {
+            const id = btn.getAttribute("data-id");
+            state.collection = state.collection.filter((x) => x.id !== id);
+            saveCollection();
+            renderStatsAndRecent();
+            renderCollection();
+          } else {
+            btn.dataset.confirm = "1";
+            btn.classList.add("confirming");
+            btn.textContent = t("confirmTap");
+            setTimeout(() => {
+              if (btn.isConnected) {
+                btn.dataset.confirm = "";
+                btn.classList.remove("confirming");
+                btn.textContent = t("removeBtn");
+              }
+            }, 3500);
+          }
+        });
+      });
+    }
+
+    function openStoneModal(id) {
+      const stone = state.collection.find((x) => x.id === id);
+      if (!stone) return;
+      renderResult(stone, $("#modalContent"), true);
+      $("#detailModal").classList.add("open");
+    }
+
+    function renderOfflineGuide() {
+      const lang = state.settings.lang || "pt-BR";
+      const labels = {
+        "pt-BR": {
+          q1: "1. Tem brilho metálico (parece metal)?",
+          q2: "2. Risca o vidro comum?",
+          q3: "3. É atraída por um ímã?",
+          q4: "4. Cor do traço (risco em cerâmica sem esmalte):",
+          q5: "5. Textura / formato principal:",
+          q6: "6. Peso na mão (densidade):",
+          yes: "Sim", no: "Não",
+          sWhite: "Branco / sem cor", sBlack: "Preto / cinza escuro", sRed: "Marrom / avermelhado",
+          tCrystal: "Cristais / pontas", tLayered: "Em camadas / folhas", tBanded: "Faixas / camadas coloridas", tMassive: "Maciça / bloco irregular",
+          dLight: "Leve", dMed: "Média", dHeavy: "Pesada para o tamanho"
+        },
+        "en": {
+          q1: "1. Does it have metallic luster?",
+          q2: "2. Does it scratch ordinary glass?",
+          q3: "3. Is it attracted to a magnet?",
+          q4: "4. Streak color (on unglazed tile):",
+          q5: "5. Main texture / habit:",
+          q6: "6. Weight in hand (density):",
+          yes: "Yes", no: "No",
+          sWhite: "White / colorless", sBlack: "Black / dark gray", sRed: "Brown / reddish",
+          tCrystal: "Crystals / points", tLayered: "Thin sheets / layers", tBanded: "Banded colors", tMassive: "Massive / blocky",
+          dLight: "Light", dMed: "Medium", dHeavy: "Heavy for its size"
+        },
+        "es": {
+          q1: "1. ¿Tiene brillo metálico?",
+          q2: "2. ¿Raya el vidrio común?",
+          q3: "3. ¿La atrae un imán?",
+          q4: "4. Color de la raya (cerámica sin esmalte):",
+          q5: "5. Textura / forma principal:",
+          q6: "6. Peso en la mano (densidad):",
+          yes: "Sí", no: "No",
+          sWhite: "Blanco / incoloro", sBlack: "Negro / gris oscuro", sRed: "Marrón / rojizo",
+          tCrystal: "Cristales / puntas", tLayered: "Láminas / capas finas", tBanded: "Bandas de color", tMassive: "Masiva / bloque",
+          dLight: "Ligera", dMed: "Media", dHeavy: "Pesada para su tamaño"
+        }
+      }[lang] || {};
+
+      const card = $("#offlineGuideCard");
+      card.classList.remove("hidden");
+      card.innerHTML = `
+        <h2 class="card-title">${escapeHtml(t("guideTitle"))}</h2>
+        <p class="muted" style="margin-top:0;">${escapeHtml(t("guideSub"))}</p>
+
+        <div class="q-group">
+          <label>${escapeHtml(labels.q1)}</label>
+          <select id="ogMetallic"><option value="no">${escapeHtml(labels.no)}</option><option value="yes">${escapeHtml(labels.yes)}</option></select>
+        </div>
+        <div class="q-group">
+          <label>${escapeHtml(labels.q2)}</label>
+          <select id="ogGlass"><option value="yes">${escapeHtml(labels.yes)}</option><option value="no">${escapeHtml(labels.no)}</option></select>
+        </div>
+        <div class="q-group">
+          <label>${escapeHtml(labels.q3)}</label>
+          <select id="ogMag"><option value="no">${escapeHtml(labels.no)}</option><option value="yes">${escapeHtml(labels.yes)}</option></select>
+        </div>
+        <div class="q-group">
+          <label>${escapeHtml(labels.q4)}</label>
+          <select id="ogStreak">
+            <option value="white">${escapeHtml(labels.sWhite)}</option>
+            <option value="black">${escapeHtml(labels.sBlack)}</option>
+            <option value="red">${escapeHtml(labels.sRed)}</option>
+          </select>
+        </div>
+        <div class="q-group">
+          <label>${escapeHtml(labels.q5)}</label>
+          <select id="ogTexture">
+            <option value="crystal">${escapeHtml(labels.tCrystal)}</option>
+            <option value="banded">${escapeHtml(labels.tBanded)}</option>
+            <option value="layered">${escapeHtml(labels.tLayered)}</option>
+            <option value="massive">${escapeHtml(labels.tMassive)}</option>
+          </select>
+        </div>
+        <div class="q-group">
+          <label>${escapeHtml(labels.q6)}</label>
+          <select id="ogDensity">
+            <option value="medium">${escapeHtml(labels.dMed)}</option>
+            <option value="heavy">${escapeHtml(labels.dHeavy)}</option>
+            <option value="light">${escapeHtml(labels.dLight)}</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" id="btnRunOfflineGuide">${escapeHtml(t("guideBtn"))}</button>
+        <div id="ogResults" style="margin-top:12px;"></div>
+      `;
+
+      $("#btnRunOfflineGuide").addEventListener("click", () => {
+        const ans = {
+          metallic: $("#ogMetallic").value === "yes",
+          scratchesGlass: $("#ogGlass").value === "yes",
+          magnetic: $("#ogMag").value === "yes",
+          streak: $("#ogStreak").value,
+          texture: $("#ogTexture").value,
+          density: $("#ogDensity").value
+        };
+
+        const scored = OFFLINE_MINERALS.map((m) => {
+          let score = 0;
+          if (m.metallic === ans.metallic) score += 3;
+          if (m.scratchesGlass === ans.scratchesGlass) score += 3;
+          if (m.magnetic === ans.magnetic) score += 4;
+          if (m.streak === ans.streak) score += 3;
+          if (m.texture === ans.texture) score += 2;
+          if (m.density === ans.density) score += 1;
+          return { m, score };
+        }).sort((a, b) => b.score - a.score).slice(0, 3);
+
+        $("#ogResults").innerHTML = `
+          <div class="section-lbl">${escapeHtml(t("guideResultTitle"))}</div>
+          ${scored.map(({ m }) => `
+            <div class="mini-box" style="margin-bottom:8px;">
+              <div class="val">${escapeHtml(m.nome[lang] || m.nome["pt-BR"])} · Mohs ${escapeHtml(m.dureza)}</div>
+              <div class="muted" style="margin-top:3px;">${escapeHtml(m.tip[lang] || m.tip["pt-BR"])}</div>
+            </div>
+          `).join("")}
+        `;
+      });
+
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function openInAppCamera() {
+      $("#cameraFallbackBox").classList.add("hidden");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraFallback();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        const video = $("#cameraVideo");
+        video.srcObject = stream;
+        $("#cameraOverlay").classList.add("open");
+      } catch (err) {
+        showCameraFallback();
+      }
+    }
+
+    function showCameraFallback() {
+      $("#cameraFallbackMsg").textContent = t("camBlocked");
+      $("#cameraFallbackBox").classList.remove("hidden");
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((tr) => tr.stop());
+        state.cameraStream = null;
+      }
+      $("#cameraVideo").srcObject = null;
+      $("#cameraOverlay").classList.remove("open");
+    }
+
+    async function checkCameraPermission() {
+      const el = $("#permCameraStatus");
+      if (!navigator.permissions || !navigator.permissions.query) {
+        el.textContent = t("camPermUnknown");
+        return;
+      }
+      try {
+        const res = await navigator.permissions.query({ name: "camera" });
+        if (res.state === "granted") el.textContent = t("camPermGranted");
+        else if (res.state === "denied") el.textContent = t("camPermDenied");
+        else el.textContent = t("camPermPrompt");
+      } catch (e) {
+        el.textContent = t("camPermUnknown");
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      $(`#tab-${tabName}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add("active");
+    }
+
+    function initEvents() {
+      const splash = $("#splash");
+      const hideSplash = () => splash.classList.add("hide");
+      setTimeout(hideSplash, 2500);
+      splash.addEventListener("click", hideSplash);
+      splash.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") hideSplash(); });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      $("#btnOpenCamera").addEventListener("click", openInAppCamera);
+      $("#btnNativeCamera").addEventListener("click", () => $("#inputNativeCam").click());
+      $("#btnPickGallery").addEventListener("click", () => $("#inputGallery").click());
+
+      const onFileChange = (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (f) handleSelectedImage(f);
+      };
+      $("#inputNativeCam").addEventListener("change", onFileChange);
+      $("#inputGallery").addEventListener("change", onFileChange);
+
+      $("#btnCancelCam").addEventListener("click", stopCamera);
+      $("#btnSnapCam").addEventListener("click", () => {
+        const video = $("#cameraVideo");
+        if (!video.videoWidth) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext("2d").drawImage(video, 0, 0);
+        stopCamera();
+        canvas.toBlob((blob) => {
+          if (blob) handleSelectedImage(blob);
+        }, "image/jpeg", 0.9);
+      });
+
+      $("#btnCloseModal").addEventListener("click", () => $("#detailModal").classList.remove("open"));
+      $("#detailModal").addEventListener("click", (e) => {
+        if (e.target === $("#detailModal")) $("#detailModal").classList.remove("open");
+      });
+
+      $("#btnDownloadCollection").addEventListener("click", () => {
+        if (!state.collection.length) return;
+        const text = state.collection.map(buildStoneTxt).join("\n\n----------------------------------------\n\n");
+        downloadTextFile(text, "colecao-pedras-preciosas.txt");
+      });
+
+      $("#selTheme").addEventListener("change", (e) => {
+        state.settings.theme = e.target.value;
+        saveSettings();
+        applyTheme();
+      });
+
+      $("#selLang").addEventListener("change", (e) => {
+        state.settings.lang = e.target.value;
+        saveSettings();
+        applyTranslations();
+      });
+
+      $("#btnSaveApiKey").addEventListener("click", () => {
+        state.settings.apiKey = $("#inputApiKey").value.trim();
+        saveSettings();
+        $("#apiSaveMsg").textContent = t("keySaved");
+        setTimeout(() => { $("#apiSaveMsg").textContent = ""; }, 2500);
+      });
+
+      $("#btnOpenOfflineGuide").addEventListener("click", () => {
+        switchTab("scan");
+        renderOfflineGuide();
+      });
+
+      $("#btnRequestCamPerm").addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          checkCameraPermission();
+          return;
+        }
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          s.getTracks().forEach((tr) => tr.stop());
+        } catch (e) {}
+        checkCameraPermission();
+      });
+
+      $("#btnClearCollection").addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        if (btn.dataset.confirm === "1") {
+          state.collection = [];
+          saveCollection();
+          renderStatsAndRecent();
+          renderCollection();
+          btn.dataset.confirm = "";
+          btn.classList.remove("confirming");
+          btn.textContent = t("clearColBtn");
+        } else {
+          btn.dataset.confirm = "1";
+          btn.classList.add("confirming");
+          btn.textContent = t("confirmTap");
+          setTimeout(() => {
+            btn.dataset.confirm = "";
+            btn.classList.remove("confirming");
+            btn.textContent = t("clearColBtn");
+          }, 3500);
+        }
+      });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    loadState();
+    applyTheme();
+    initEvents();
+    applyTranslations();
+  </script>
+</body>
+</html>
